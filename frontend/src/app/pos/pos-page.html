@@ -229,10 +229,11 @@
             </button>
           }
           @if (customerOpen() && !customer()) {
-            <section class="pos-customer" aria-label="Customer search">
+            <section class="pos-customer pos-checkout-card" aria-label="Customer search">
+              <p class="pos-card-title">Customer</p>
               <form class="toolbar" (ngSubmit)="findCustomer()">
                 <label>
-                  Customer
+                  Search name or phone
                   <input
                     name="customer"
                     [value]="customerQuery()"
@@ -243,12 +244,12 @@
                 </label>
                 <button type="submit" [disabled]="findingCustomer() || selling()">Find customer</button>
               </form>
-              <p class="hint">Optional. Search by name or phone. A cash sale does not need a customer.</p>
+              <p class="hint">Optional. A cash sale does not need a customer.</p>
               @if (customerError()) {
                 <p class="notice error" role="alert">{{ customerError() }}</p>
               }
               @if (customerMatches().length > 0) {
-                <div class="table-wrap">
+                <div class="table-wrap pos-customer-table">
                   <table>
                     <thead>
                       <tr>
@@ -263,7 +264,9 @@
                           <td>{{ match.name }}</td>
                           <td>{{ match.phone }}</td>
                           <td>
-                            <button type="button" (click)="chooseCustomer(match)" [disabled]="selling()">Select</button>
+                            <button type="button" (click)="chooseCustomer(match)" [disabled]="selling()">
+                              Select
+                            </button>
                           </td>
                         </tr>
                       }
@@ -274,8 +277,14 @@
             </section>
           }
           @if (customer(); as selected) {
-            <section class="pos-customer" aria-label="Customer">
-              <p class="pos-owed">Outstanding {{ money(outstanding()) }}</p>
+            <section class="pos-customer pos-checkout-card" aria-label="Customer">
+              <div class="pos-card-head">
+                <div>
+                  <p class="pos-card-title">Customer</p>
+                  <p class="pos-card-name">{{ customerLabel(selected) }}</p>
+                </div>
+                <p class="pos-owed">Outstanding {{ money(outstanding()) }}</p>
+              </div>
               <button type="button" class="secondary" (click)="clearCustomer()" [disabled]="selling() || paying()">
                 Clear customer
               </button>
@@ -313,8 +322,15 @@
                 </button>
               </form>
               <p class="hint">This collects money already owed. It does not change the sale total.</p>
-              @if (paymentNotice()) {
-                <p class="notice" role="status">{{ paymentNotice() }}</p>
+              @if (paymentNotice(); as note) {
+                <p
+                  class="notice"
+                  [class.ok]="note === 'Payment recorded.'"
+                  [class.error]="note !== 'Payment recorded.'"
+                  [attr.role]="note === 'Payment recorded.' ? 'status' : 'alert'"
+                >
+                  {{ note }}
+                </p>
               }
             </section>
           }
