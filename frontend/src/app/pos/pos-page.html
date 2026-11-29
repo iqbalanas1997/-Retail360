@@ -79,30 +79,37 @@
       <section class="pos-cart" aria-label="Cart">
         @if (receipt(); as sold) {
           @if (lines().length === 0) {
-            <h2>Receipt {{ sold.receiptNumber }}</h2>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Product</th>
-                    <th>Quantity</th>
-                    <th>Unit price</th>
-                    <th>Line total</th>
-                    <th>Shelf</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <div class="pos-slip-stage">
+              <article class="mart-slip" aria-label="Sale slip">
+                <header class="mart-slip-head">
+                  <p class="mart-slip-brand">Retail360</p>
+                  <p class="mart-slip-tag">Grocery shop</p>
+                </header>
+                <p class="mart-slip-rule">************************</p>
+                <p class="mart-slip-meta mart-slip-meta-strong">Receipt {{ sold.receiptNumber }}</p>
+                <p class="mart-slip-meta">{{ soldAt(sold) }}</p>
+                <p class="mart-slip-meta">{{ receiptCustomer(sold) }}</p>
+                <p class="mart-slip-meta">Payment {{ receiptPayment(sold) }}</p>
+                <p class="mart-slip-rule">------------------------</p>
+                <ul class="mart-slip-lines">
                   @for (line of sold.lines; track line.id) {
-                    <tr>
-                      <td>{{ line.productName }}</td>
-                      <td>{{ line.quantity }}</td>
-                      <td>{{ money(line.unitPrice) }}</td>
-                      <td>{{ money(line.lineTotal) }}</td>
-                      <td>{{ line.shelfName }}</td>
-                    </tr>
+                    <li>
+                      <p class="mart-slip-item">{{ line.productName }}</p>
+                      <p class="mart-slip-row">
+                        <span>{{ slipLineQtyPrice(line) }}</span>
+                        <span>{{ money(line.lineTotal) }}</span>
+                      </p>
+                    </li>
                   }
-                </tbody>
-              </table>
+                </ul>
+                <p class="mart-slip-rule">------------------------</p>
+                <p class="mart-slip-total">
+                  <span>TOTAL</span>
+                  <span>{{ money(sold.total) }}</span>
+                </p>
+                <p class="mart-slip-rule">************************</p>
+                <p class="mart-slip-thanks">Thank you for shopping</p>
+              </article>
             </div>
           }
         }
@@ -183,11 +190,9 @@
         @if (receipt(); as sold) {
           @if (lines().length === 0) {
             <p class="notice ok" role="status">Sale completed.</p>
-            <h2>Receipt {{ sold.receiptNumber }}</h2>
-            <p>{{ soldAt(sold) }}</p>
-            <p>{{ receiptCustomer(sold) }}</p>
-            <p>Payment {{ sold.paymentMethod }}</p>
-            <p class="pos-total">Total {{ money(sold.total) }}</p>
+            <p class="pos-kicker">Receipt {{ sold.receiptNumber }}</p>
+            <p class="pos-total">{{ money(sold.total) }}</p>
+            <p class="pos-meta">{{ receiptPayment(sold) }} · {{ soldAt(sold) }}</p>
             <div class="actions no-print">
               <button type="button" (click)="newSale()">New sale</button>
               <a class="button secondary" [routerLink]="['/sales', sold.id]">Open receipt</a>
@@ -391,35 +396,35 @@
   }
 
   @if (receipt(); as sold) {
-    <article class="receipt pos-receipt-sheet">
-      <p>Sale completed.</p>
-      <h2>Receipt {{ sold.receiptNumber }}</h2>
-      <p>{{ soldAt(sold) }}</p>
-      <p>{{ receiptCustomer(sold) }}</p>
-      <p>Payment {{ sold.paymentMethod }}</p>
-      <table>
-        <thead>
-          <tr>
-            <th>Product</th>
-            <th>Shelf</th>
-            <th>Quantity</th>
-            <th>Unit price</th>
-            <th>Line total</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (line of sold.lines; track line.id) {
-            <tr>
-              <td>{{ line.productName }}</td>
-              <td>{{ line.shelfName }}</td>
-              <td>{{ line.quantity }}</td>
-              <td>{{ money(line.unitPrice) }}</td>
-              <td>{{ money(line.lineTotal) }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-      <p>Total {{ money(sold.total) }}</p>
+    <article class="mart-slip receipt pos-receipt-sheet" aria-label="Printable sale slip">
+      <header class="mart-slip-head">
+        <p class="mart-slip-brand">Retail360</p>
+        <p class="mart-slip-tag">Grocery shop</p>
+      </header>
+      <p class="mart-slip-rule">************************</p>
+      <p class="mart-slip-meta mart-slip-meta-strong">Receipt {{ sold.receiptNumber }}</p>
+      <p class="mart-slip-meta">{{ soldAt(sold) }}</p>
+      <p class="mart-slip-meta">{{ receiptCustomer(sold) }}</p>
+      <p class="mart-slip-meta">Payment {{ receiptPayment(sold) }}</p>
+      <p class="mart-slip-rule">------------------------</p>
+      <ul class="mart-slip-lines">
+        @for (line of sold.lines; track line.id) {
+          <li>
+            <p class="mart-slip-item">{{ line.productName }}</p>
+            <p class="mart-slip-row">
+              <span>{{ slipLineQtyPrice(line) }}</span>
+              <span>{{ money(line.lineTotal) }}</span>
+            </p>
+          </li>
+        }
+      </ul>
+      <p class="mart-slip-rule">------------------------</p>
+      <p class="mart-slip-total">
+        <span>TOTAL</span>
+        <span>{{ money(sold.total) }}</span>
+      </p>
+      <p class="mart-slip-rule">************************</p>
+      <p class="mart-slip-thanks">Thank you for shopping</p>
     </article>
   }
 </div>

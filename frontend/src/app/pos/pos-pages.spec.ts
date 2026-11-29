@@ -71,7 +71,8 @@ describe('POS and sales screens', () => {
     expect((root.querySelector('[name="shelf"]') as HTMLSelectElement).value).toBe('shelf-1');
     expect((root.querySelector('[name="quantity"]') as HTMLInputElement).value).toBe('1');
     expect(document.activeElement).toBe(root.querySelector('[name="barcode"]'));
-    expect(text(harness)).toContain('Front B');
+    expect(text(harness)).toContain('Thank you for shopping');
+    expect(text(harness)).toContain('TOTAL');
     expect(text(harness)).toContain('2026-10-19 21:05:46 UTC');
     expect(text(harness)).toContain('No customer');
   });
@@ -172,7 +173,7 @@ describe('POS and sales screens', () => {
     harness.detectChanges();
 
     expect(text(harness)).toContain('Customer Amina');
-    expect(text(harness)).toContain('cash');
+    expect(text(harness)).toContain('Cash');
     expect(text(harness)).not.toContain('private note');
   });
 
@@ -286,7 +287,8 @@ describe('POS and sales screens', () => {
 
     expect(text(harness)).toContain('Receipt 1');
     expect(text(harness)).toContain('Tea');
-    expect(text(harness)).toContain('Front B');
+    expect(text(harness)).toContain('Thank you for shopping');
+    expect(text(harness)).toContain('TOTAL');
     expect(text(harness)).toContain('Cash');
     expect(text(harness)).toContain('Print');
     const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
@@ -881,9 +883,10 @@ describe('POS and sales screens', () => {
     harness.detectChanges();
 
     expect(TestBed.inject(Router).url).toBe('/pos');
-    expect(text(harness)).toContain('credit');
-    expect(text(harness)).toContain('Total 35.00');
-    expect(text(harness)).not.toContain('Total 37.50');
+    expect(text(harness)).toContain('Credit');
+    expect(text(harness)).toContain('TOTAL');
+    expect(text(harness)).toContain('35.00');
+    expect(text(harness)).not.toContain('37.50');
   });
 
   it('resets the next quantity, keeps the shelf, and starts a new sale on the counter', async () => {

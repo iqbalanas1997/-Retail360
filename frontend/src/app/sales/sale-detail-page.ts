@@ -3,10 +3,11 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { ApiError, toApiError } from '../core/api-error';
+import { formatScaled } from '../core/catalog-rules';
 import { formatMoney } from '../core/purchase-rules';
 import { SaleApi } from '../core/sale-api.service';
 import { formatSoldAt } from '../core/sale-rules';
-import { type Sale } from '../core/sale.models';
+import { type Sale, type SaleLine } from '../core/sale.models';
 import { SessionService } from '../core/session.service';
 
 @Component({
@@ -52,6 +53,14 @@ export class SaleDetailPage {
 
   protected soldAt(sale: Sale): string {
     return formatSoldAt(sale.soldAt);
+  }
+
+  protected slipQty(value: number): string {
+    return formatScaled(value, 3);
+  }
+
+  protected slipLineQtyPrice(line: SaleLine): string {
+    return `${this.slipQty(line.quantity)} x ${this.money(line.unitPrice)}`;
   }
 
   protected print(): void {

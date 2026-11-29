@@ -11,6 +11,7 @@ import { type Shelf } from '../core/inventory.models';
 import { CustomerApi } from '../core/customer-api.service';
 import { type Customer } from '../core/customer.models';
 import { parseCustomerPayment } from '../core/customer-rules';
+import { formatScaled } from '../core/catalog-rules';
 import { formatMoney } from '../core/purchase-rules';
 import { SaleApi } from '../core/sale-api.service';
 import {
@@ -21,7 +22,7 @@ import {
   saleTotal,
   formatSoldAt,
 } from '../core/sale-rules';
-import { type CompleteSaleBody, type Sale } from '../core/sale.models';
+import { type CompleteSaleBody, type Sale, type SaleLine } from '../core/sale.models';
 import { SessionService } from '../core/session.service';
 import { ShopApi } from '../core/shop-api.service';
 
@@ -913,6 +914,18 @@ export class PosPage implements AfterViewInit {
   protected receiptCustomer(sale: Sale): string {
     const name = sale.customerName?.trim();
     return name ? `Customer ${name}` : 'No customer';
+  }
+
+  protected receiptPayment(sale: Sale): string {
+    return sale.paymentMethod === 'credit' ? 'Credit' : 'Cash';
+  }
+
+  protected slipQty(value: number): string {
+    return formatScaled(value, 3);
+  }
+
+  protected slipLineQtyPrice(line: SaleLine): string {
+    return `${this.slipQty(line.quantity)} x ${this.money(line.unitPrice)}`;
   }
 
   protected newSale(): void {
