@@ -1,16 +1,17 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, Injector, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { ApiError } from '../core/api-error';
+import { recordsDetailOpen, recordsSelectedId, watchRecordsNavigation } from '../core/records-board';
 import { SessionService } from '../core/session.service';
 import { UserApi } from '../core/user-api.service';
 import { type ShopUser } from '../core/user.models';
 
 @Component({
   selector: 'app-user-list-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './user-list-page.html',
 })
 export class UserListPage {
@@ -18,6 +19,8 @@ export class UserListPage {
   private readonly api = inject(UserApi);
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  private readonly basePath = '/users';
   private loadGeneration = 0;
 
   protected readonly pageSize = 50;
@@ -28,6 +31,8 @@ export class UserListPage {
   protected readonly error = signal('');
   protected readonly success = signal('');
   protected readonly hasMore = signal(false);
+  protected readonly detailOpen = recordsDetailOpen(this.router, this.basePath);
+  protected readonly selectedId = recordsSelectedId(this.router, this.basePath);
   protected readonly form = this.formBuilder.nonNullable.group({
     name: '',
     activeOnly: false,
@@ -40,6 +45,12 @@ export class UserListPage {
     }
 
     void this.reload();
+    watchRecordsNavigation(this.router, this.injector, this.basePath, (message) => {
+      if (message) {
+        this.success.set(message);
+      }
+      void this.reload();
+    });
   }
 
   protected status(user: ShopUser): string {

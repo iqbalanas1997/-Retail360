@@ -1,149 +1,190 @@
-<p class="back"><a routerLink="/purchases">Back to purchases</a></p>
-
-@if (loading()) {
-  <p class="status">Loading purchase…</p>
-} @else if (loadFailed()) {
-  @if (error()) {
-    <p class="notice error" role="alert">{{ error() }}</p>
-  }
-  <button type="button" class="secondary" (click)="load()">Try again</button>
-} @else {
-  @if (!canRecord() && !purchase()) {
-    <p class="hint">Only an Admin or Manager can record a purchase.</p>
-  } @else if (!canRecord() && !canReceive()) {
-    <p class="hint">You can view this purchase. Only an Admin or Manager can change it.</p>
-  } @else if (!canRecord() && recorded()) {
-    <p class="hint">You can receive this purchase. Only an Admin or Manager can change the document.</p>
-  } @else if (received()) {
-    <p class="hint">This purchase has been received and cannot be changed.</p>
-  }
-
-  @if (error()) {
-    <p class="notice error" role="alert">{{ error() }}</p>
-  }
-  @if (success()) {
-    <p class="notice ok" role="status">{{ success() }}</p>
-  }
-
-  <form class="form" [formGroup]="form" (ngSubmit)="save()">
-    <label>
-      Supplier
-      <select formControlName="supplierId">
-        <option value="">Select a supplier</option>
-        @for (supplier of suppliers(); track supplier.id) {
-          <option [value]="supplier.id">{{ supplier.name }}</option>
-        }
-      </select>
-    </label>
-    <label>
-      Purchase date
-      <input type="date" formControlName="purchaseDate" />
-    </label>
-    <label>
-      Reference
-      <input formControlName="reference" maxlength="40" />
-    </label>
-    <label>
-      Notes
-      <textarea formControlName="notes" maxlength="1000" rows="3"></textarea>
-    </label>
-
-    <div class="toolbar">
-      <label>
-        Find product
-        <input
-          name="productName"
-          [value]="productQuery()"
-          (input)="productQuery.set($any($event.target).value)"
-          (keydown)="onProductKey($event)"
-          autocomplete="off"
-          [disabled]="!editable() || saving()"
-        />
-      </label>
-      <button type="button" class="secondary" [disabled]="finding() || saving() || !editable()" (click)="findProducts()">
-        {{ finding() ? 'Finding…' : 'Find' }}
-      </button>
+<div class="records-editor">
+  <header class="records-editor-head">
+    <div class="records-editor-heading">
+      <p class="records-editor-kicker">Purchase</p>
+      <h2 class="records-editor-title">
+        {{ purchase()?.reference?.trim() || (purchase() ? 'Purchase' : 'New purchase') }}
+      </h2>
     </div>
-    <p class="hint">Enter finds products. It does not save the purchase.</p>
-    @if (productsTruncated()) {
-      <p class="hint">The catalog returned 200 products. Type a more specific name and find again.</p>
-    }
+    <a class="records-editor-close" routerLink="/purchases">Close</a>
+  </header>
 
-    @for (line of lines(); track line.key) {
-      <div class="toolbar">
-        <label>
-          Product
-          <select [disabled]="!editable()" (change)="updateLine(line.key, 'productId', $any($event.target).value)">
-            <option value="" [selected]="line.productId === ''">Select a product</option>
-            @for (product of products(); track product.id) {
-              <option [value]="product.id" [selected]="product.id === line.productId">{{ product.name }}</option>
-            }
-          </select>
-        </label>
-        <label>
-          Quantity
-          <input [value]="line.quantity" [disabled]="!editable()" (input)="updateLine(line.key, 'quantity', $any($event.target).value)" />
-        </label>
-        <label>
-          Unit cost
-          <input [value]="line.unitCost" [disabled]="!editable()" (input)="updateLine(line.key, 'unitCost', $any($event.target).value)" />
-        </label>
-        <p>Line total {{ lineMoney(line) }}</p>
+  <div class="records-editor-body">
+    @if (loading()) {
+      <p class="status">Loading purchase…</p>
+    } @else if (loadFailed()) {
+      @if (error()) {
+        <p class="notice error" role="alert">{{ error() }}</p>
+      }
+      <button type="button" class="secondary" (click)="load()">Try again</button>
+    } @else {
+      @if (!canRecord() && !purchase()) {
+        <p class="hint">Only an Admin or Manager can record a purchase.</p>
+      } @else if (!canRecord() && !canReceive()) {
+        <p class="hint">You can view this purchase. Only an Admin or Manager can change it.</p>
+      } @else if (!canRecord() && recorded()) {
+        <p class="hint">You can receive this purchase. Only an Admin or Manager can change the document.</p>
+      } @else if (received()) {
+        <p class="hint">This purchase has been received and cannot be changed.</p>
+      }
+
+      @if (error()) {
+        <p class="notice error" role="alert">{{ error() }}</p>
+      }
+      @if (success()) {
+        <p class="notice ok" role="status">{{ success() }}</p>
+      }
+
+      <form class="form records-form" [formGroup]="form" (ngSubmit)="save()">
+        <div class="records-fields">
+          <label class="records-field">
+            <span class="records-field-label">Supplier</span>
+            <select formControlName="supplierId">
+              <option value="">Select a supplier</option>
+              @for (supplier of suppliers(); track supplier.id) {
+                <option [value]="supplier.id">{{ supplier.name }}</option>
+              }
+            </select>
+          </label>
+          <label class="records-field">
+            <span class="records-field-label">Purchase date</span>
+            <input type="date" formControlName="purchaseDate" />
+          </label>
+          <label class="records-field">
+            <span class="records-field-label">Reference</span>
+            <input formControlName="reference" maxlength="40" />
+          </label>
+          <label class="records-field records-field-wide">
+            <span class="records-field-label">Notes</span>
+            <textarea formControlName="notes" maxlength="1000" rows="3"></textarea>
+          </label>
+        </div>
+
+        <section class="records-section">
+          <h3 class="records-section-title">Lines</h3>
+          <div class="toolbar">
+            <label>
+              Find product
+              <input
+                name="productName"
+                [value]="productQuery()"
+                (input)="productQuery.set($any($event.target).value)"
+                (keydown)="onProductKey($event)"
+                autocomplete="off"
+                [disabled]="!editable() || saving()"
+              />
+            </label>
+            <button
+              type="button"
+              class="secondary"
+              [disabled]="finding() || saving() || !editable()"
+              (click)="findProducts()"
+            >
+              {{ finding() ? 'Finding…' : 'Find' }}
+            </button>
+          </div>
+          <p class="hint">Enter finds products. It does not save the purchase.</p>
+          @if (productsTruncated()) {
+            <p class="hint">The catalog returned 200 products. Type a more specific name and find again.</p>
+          }
+
+          @for (line of lines(); track line.key) {
+            <div class="toolbar">
+              <label>
+                Product
+                <select
+                  [disabled]="!editable()"
+                  (change)="updateLine(line.key, 'productId', $any($event.target).value)"
+                >
+                  <option value="" [selected]="line.productId === ''">Select a product</option>
+                  @for (product of products(); track product.id) {
+                    <option [value]="product.id" [selected]="product.id === line.productId">
+                      {{ product.name }}
+                    </option>
+                  }
+                </select>
+              </label>
+              <label>
+                Quantity
+                <input
+                  [value]="line.quantity"
+                  [disabled]="!editable()"
+                  (input)="updateLine(line.key, 'quantity', $any($event.target).value)"
+                />
+              </label>
+              <label>
+                Unit cost
+                <input
+                  [value]="line.unitCost"
+                  [disabled]="!editable()"
+                  (input)="updateLine(line.key, 'unitCost', $any($event.target).value)"
+                />
+              </label>
+              <p>Line total {{ lineMoney(line) }}</p>
+              @if (editable()) {
+                <button type="button" class="secondary" (click)="removeLine(line.key)">Remove line</button>
+              }
+            </div>
+          }
+
+          <p class="records-total">Total {{ documentTotal() }}</p>
+          <p class="hint">The saved total is calculated by the shop API.</p>
+        </section>
+
         @if (editable()) {
-          <button type="button" class="secondary" (click)="removeLine(line.key)">Remove line</button>
-        }
-      </div>
-    }
-
-    <p><strong>Total {{ documentTotal() }}</strong></p>
-    <p class="hint">The saved total is calculated by the shop API.</p>
-
-    @if (editable()) {
-      <div class="actions">
-        <button type="button" class="secondary" [disabled]="lines().length >= maxLines" (click)="addLine()">Add line</button>
-        <button type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save purchase' }}</button>
-        @if (purchase()) {
-          <button type="button" class="secondary" [disabled]="saving()" (click)="askDelete()">Remove purchase</button>
-        }
-      </div>
-    }
-  </form>
-
-  @if (confirmDelete()) {
-    <p class="notice" role="alert">Remove this purchase? This hides it from the list.</p>
-    <div class="actions">
-      <button type="button" [disabled]="saving()" (click)="remove()">Remove</button>
-      <button type="button" class="secondary" (click)="cancelDelete()">Cancel</button>
-    </div>
-  }
-
-  @if (purchase() && recorded() && canReceive()) {
-    <section class="receive-panel">
-      <h2>Receive goods</h2>
-      <p class="hint">Choose an active shelf for each line. The shop API posts the stock.</p>
-      @for (line of purchase()!.lines; track line.id) {
-        <label>
-          {{ line.productName }}
-          <select [value]="shelfChoices()[line.id] || ''" (change)="setShelf(line.id, $any($event.target).value)">
-            <option value="">Select a shelf</option>
-            @for (shelf of activeShelves(); track shelf.id) {
-              <option [value]="shelf.id">{{ shelf.areaName }} / {{ shelf.name }}</option>
+          <div class="records-editor-actions actions">
+            <button type="button" class="secondary" [disabled]="lines().length >= maxLines" (click)="addLine()">
+              Add line
+            </button>
+            <button type="submit" [disabled]="saving()">
+              {{ saving() ? 'Saving…' : 'Save purchase' }}
+            </button>
+            @if (purchase()) {
+              <button type="button" class="secondary" [disabled]="saving()" (click)="askDelete()">
+                Remove purchase
+              </button>
             }
-          </select>
-        </label>
-      }
-      <button type="button" [disabled]="receiving()" (click)="receive()">
-        {{ receiving() ? 'Receiving…' : 'Receive purchase' }}
-      </button>
-    </section>
-  }
+          </div>
+        }
+      </form>
 
-  @if (received()) {
-    <section class="receive-panel">
-      <h2>Received lines</h2>
-      @for (line of purchase()!.lines; track line.id) {
-        <p>{{ line.productName }} — {{ shelfName(line.shelfId) }}</p>
+      @if (confirmDelete()) {
+        <p class="notice" role="alert">Remove this purchase? This hides it from the list.</p>
+        <div class="actions">
+          <button type="button" [disabled]="saving()" (click)="remove()">Remove</button>
+          <button type="button" class="secondary" (click)="cancelDelete()">Cancel</button>
+        </div>
       }
-    </section>
-  }
-}
+
+      @if (purchase() && recorded() && canReceive()) {
+        <section class="receive-panel records-section">
+          <h2 class="records-section-title">Receive goods</h2>
+          <p class="hint">Choose an active shelf for each line. The shop API posts the stock.</p>
+          @for (line of purchase()!.lines; track line.id) {
+            <label>
+              {{ line.productName }}
+              <select [value]="shelfChoices()[line.id] || ''" (change)="setShelf(line.id, $any($event.target).value)">
+                <option value="">Select a shelf</option>
+                @for (shelf of activeShelves(); track shelf.id) {
+                  <option [value]="shelf.id">{{ shelf.areaName }} / {{ shelf.name }}</option>
+                }
+              </select>
+            </label>
+          }
+          <button type="button" [disabled]="receiving()" (click)="receive()">
+            {{ receiving() ? 'Receiving…' : 'Receive purchase' }}
+          </button>
+        </section>
+      }
+
+      @if (received()) {
+        <section class="receive-panel records-section">
+          <h2 class="records-section-title">Received lines</h2>
+          @for (line of purchase()!.lines; track line.id) {
+            <p>{{ line.productName }} — {{ shelfName(line.shelfId) }}</p>
+          }
+        </section>
+      }
+    }
+  </div>
+</div>

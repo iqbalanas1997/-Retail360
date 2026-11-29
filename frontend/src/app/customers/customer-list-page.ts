@@ -1,17 +1,18 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, Injector, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { ApiError } from '../core/api-error';
 import { CustomerApi } from '../core/customer-api.service';
 import { type Customer } from '../core/customer.models';
 import { formatMoney } from '../core/purchase-rules';
+import { recordsDetailOpen, recordsSelectedId, watchRecordsNavigation } from '../core/records-board';
 import { SessionService } from '../core/session.service';
 
 @Component({
   selector: 'app-customer-list-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './customer-list-page.html',
 })
 export class CustomerListPage {
@@ -19,6 +20,8 @@ export class CustomerListPage {
   private readonly api = inject(CustomerApi);
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  private readonly basePath = '/customers';
 
   protected readonly pageSize = 50;
   protected readonly canWrite = this.session.canWriteCustomers;
@@ -28,6 +31,8 @@ export class CustomerListPage {
   protected readonly error = signal('');
   protected readonly success = signal('');
   protected readonly hasMore = signal(false);
+  protected readonly detailOpen = recordsDetailOpen(this.router, this.basePath);
+  protected readonly selectedId = recordsSelectedId(this.router, this.basePath);
   private loadGeneration = 0;
   protected readonly form = this.formBuilder.nonNullable.group({
     search: '',
@@ -41,6 +46,12 @@ export class CustomerListPage {
     }
 
     void this.reload();
+    watchRecordsNavigation(this.router, this.injector, this.basePath, (message) => {
+      if (message) {
+        this.success.set(message);
+      }
+      void this.reload();
+    });
   }
 
   protected money(value: number): string {

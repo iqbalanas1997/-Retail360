@@ -289,9 +289,18 @@ describe('purchase screens', () => {
     remember('Admin');
     const harness = await open('/purchases/missing');
     const http = TestBed.inject(HttpTestingController);
-    http.expectOne((request) => request.url === '/api/suppliers').flush([]);
-    http.expectOne((request) => request.url === '/api/products').flush([]);
-    http.expectOne((request) => request.url === '/api/shelves').flush([]);
+    for (const request of http.match((item) => item.url === '/api/suppliers')) {
+      request.flush([]);
+    }
+    for (const request of http.match((item) => item.url === '/api/purchases')) {
+      request.flush([]);
+    }
+    for (const request of http.match((item) => item.url === '/api/products')) {
+      request.flush([]);
+    }
+    for (const request of http.match((item) => item.url === '/api/shelves')) {
+      request.flush([]);
+    }
     http
       .expectOne((request) => request.url === '/api/purchases/missing')
       .flush({ error: 'Purchase was not found.' }, { status: 404, statusText: 'Not Found' });
@@ -376,51 +385,64 @@ function flushList(rows: unknown[]): void {
 
 function flushForm(id?: string, body: ReturnType<typeof purchase> = purchase()): void {
   const http = TestBed.inject(HttpTestingController);
-  http.expectOne((request) => request.url === '/api/suppliers').flush([supplier()]);
-  http.expectOne((request) => request.url === '/api/products').flush([
-    {
-      id: 'product-1',
-      name: 'Rice',
-      categoryId: null,
-      categoryName: null,
-      brandId: null,
-      brandName: null,
-      unitId: 'unit-1',
-      unitName: 'Kilogram',
-      purchasePrice: 1,
-      sellingPrice: 2,
-      minimumStock: 0,
-      isActive: true,
-      barcodes: [],
-      createdAt: '2026-10-20T00:00:00Z',
-      updatedAt: '2026-10-20T00:00:00Z',
-    },
-  ]);
-  http.expectOne((request) => request.url === '/api/shelves').flush([
-    {
-      id: 'shelf-1',
-      areaId: 'area-1',
-      areaName: 'Shop Floor',
-      name: 'Front A',
-      isActive: true,
-      createdAt: '2026-10-20T00:00:00Z',
-      updatedAt: '2026-10-20T00:00:00Z',
-    },
-  ]);
+  const product = {
+    id: 'product-1',
+    name: 'Rice',
+    categoryId: null,
+    categoryName: null,
+    brandId: null,
+    brandName: null,
+    unitId: 'unit-1',
+    unitName: 'Kilogram',
+    purchasePrice: 1,
+    sellingPrice: 2,
+    minimumStock: 0,
+    isActive: true,
+    barcodes: [],
+    createdAt: '2026-10-20T00:00:00Z',
+    updatedAt: '2026-10-20T00:00:00Z',
+  };
+  const shelf = {
+    id: 'shelf-1',
+    areaId: 'area-1',
+    areaName: 'Shop Floor',
+    name: 'Front A',
+    isActive: true,
+    createdAt: '2026-10-20T00:00:00Z',
+    updatedAt: '2026-10-20T00:00:00Z',
+  };
+
+  for (const request of http.match((item) => item.url === '/api/suppliers')) {
+    request.flush([supplier()]);
+  }
+  for (const request of http.match((item) => item.url === '/api/purchases')) {
+    request.flush([]);
+  }
+  for (const request of http.match((item) => item.url === '/api/products')) {
+    request.flush([product]);
+  }
+  for (const request of http.match((item) => item.url === '/api/shelves')) {
+    request.flush([shelf]);
+  }
   if (id) {
     http.expectOne((request) => request.url === `/api/purchases/${id}`).flush(body);
   }
 }
 
 function setControl(root: HTMLElement, name: string, value: string): void {
-  const input = root.querySelector(`[formcontrolname="${name}"]`) as HTMLInputElement;
+  const detail = root.querySelector('.records-detail-panel');
+  const input = (
+    detail?.querySelector(`[formcontrolname="${name}"]`) ??
+    root.querySelector(`[formcontrolname="${name}"]`)
+  ) as HTMLInputElement;
   input.value = value;
   input.dispatchEvent(new Event('input'));
   input.dispatchEvent(new Event('change'));
 }
 
 function setLine(root: HTMLElement, index: number, productId: string, quantity: string, unitCost: string): void {
-  const groups = [...root.querySelectorAll('.toolbar')].filter((item) => item.textContent?.includes('Unit cost'));
+  const detail = root.querySelector('.records-detail-panel') as HTMLElement;
+  const groups = [...detail.querySelectorAll('.toolbar')].filter((item) => item.textContent?.includes('Unit cost'));
   const group = groups[index];
   const [product, amount, cost] = [...group.querySelectorAll('select, input')] as HTMLInputElement[];
   product.value = productId;

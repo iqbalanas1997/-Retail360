@@ -87,11 +87,14 @@ describe('customer screens', () => {
     harness.detectChanges();
 
     expect(text(harness)).toContain('Customer was not found.');
-    expect((root.querySelector('input[formcontrolname="name"]') as HTMLInputElement).value).toBe('  Amina  ');
+    expect(
+      (root.querySelector('.records-detail-panel input[formcontrolname="name"]') as HTMLInputElement).value,
+    ).toBe('  Amina  ');
 
     clickButton(root, 'Save customer');
     http.expectOne({ method: 'POST', url: '/api/customers' }).flush(customer('Amina'));
     await turn();
+    flushList([]);
     http.expectOne('/api/customers/customer-1').flush(customer('Amina'));
     await turn();
     flushSales();
@@ -232,6 +235,10 @@ async function open(url = '/customers'): Promise<RouterTestingHarness> {
   });
   const harness = await RouterTestingHarness.create();
   await harness.navigateByUrl(url);
+  if (url.startsWith('/customers/')) {
+    await turn();
+    flushList([]);
+  }
   return harness;
 }
 
@@ -247,9 +254,16 @@ function remember(role: string): void {
 }
 
 function flushList(body: ReturnType<typeof customer>[]): void {
-  TestBed.inject(HttpTestingController)
-    .expectOne('/api/customers?activeOnly=false&limit=50&offset=0')
-    .flush(body);
+  const http = TestBed.inject(HttpTestingController);
+  const pending = http.match('/api/customers?activeOnly=false&limit=50&offset=0');
+  if (pending.length === 0) {
+    http.expectOne('/api/customers?activeOnly=false&limit=50&offset=0').flush(body);
+    return;
+  }
+
+  for (const request of pending) {
+    request.flush(body);
+  }
 }
 
 function expectCustomerQuery(query: Record<string, string>) {
@@ -282,7 +296,11 @@ function text(harness: RouterTestingHarness): string {
 }
 
 function setInput(root: HTMLElement, name: string, value: string): void {
-  const input = root.querySelector(`[formcontrolname="${name}"]`) as HTMLInputElement;
+  const detail = root.querySelector('.records-detail-panel');
+  const input = (
+    detail?.querySelector(`[formcontrolname="${name}"]`) ??
+    root.querySelector(`[formcontrolname="${name}"]`)
+  ) as HTMLInputElement;
   input.value = value;
   input.dispatchEvent(new Event('input'));
 }

@@ -89,11 +89,11 @@ Omit `paymentMethod` for cash. Send `credit` only when credit is selected and a 
 
 ### Purchasing and suppliers
 
-A purchase is recorded, then received. Those states stay distinct. There is no supplier payment and no payable balance. Do not add a payment column or status. Supplier details keep that supplier's purchase history.
+Purchases, suppliers, expenses, customers, and users share one records board: list on the left, new/edit on the right (`router-outlet` child routes). The editor is a premium panel with kicker title, Close chip, two-column fields, section blocks, and a clear action bar—not a bare stacked form. A purchase is recorded, then received. Those states stay distinct. There is no supplier payment and no payable balance. Do not add a payment column or status. Supplier details keep that supplier's purchase history.
 
 ### Customers
 
-`/customers` is the Admin and Manager list, behind `canWriteCustomers`. Cashiers find an active customer on POS. Show outstanding where that response already includes it. Recording a payment stays a single amount on the customer form or POS and does not edit the sale. Cashier views continue to omit address and notes.
+`/customers` uses the same list-plus-editor board, behind `canWriteCustomers`. Cashiers find an active customer on POS. Show outstanding where that response already includes it. Recording a payment stays a single amount on the customer form or POS and does not edit the sale. Cashier views continue to omit address and notes.
 
 ### Dashboard
 
@@ -101,7 +101,7 @@ A purchase is recorded, then received. Those states stay distinct. There is no s
 
 ### Expenses, users, audit, account
 
-Use the same list, form, notice, and toolbar patterns. Expenses stay cash records with the fixed category list. Users stay Admin-only. Audit stays an Admin read-only list with no edit or delete. Password change stays on `/account`.
+Expenses and users use the same records board as purchases and suppliers. Expenses stay cash records with the fixed category list. Users stay Admin-only. Audit stays an Admin read-only list with no edit or delete. Password change stays on `/account`.
 
 ## Angular implementation
 

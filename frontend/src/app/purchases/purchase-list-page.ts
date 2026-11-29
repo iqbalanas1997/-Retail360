@@ -1,19 +1,20 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, Injector, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { ApiError } from '../core/api-error';
 import { formatMoney } from '../core/purchase-rules';
 import { PurchaseApi } from '../core/purchase-api.service';
 import { type Purchase } from '../core/purchase.models';
+import { recordsDetailOpen, recordsSelectedId, watchRecordsNavigation } from '../core/records-board';
 import { SessionService } from '../core/session.service';
 import { SupplierApi } from '../core/supplier-api.service';
 import { type Supplier } from '../core/supplier.models';
 
 @Component({
   selector: 'app-purchase-list-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './purchase-list-page.html',
 })
 export class PurchaseListPage {
@@ -22,6 +23,8 @@ export class PurchaseListPage {
   private readonly suppliersApi = inject(SupplierApi);
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  private readonly basePath = '/purchases';
 
   protected readonly pageSize = 50;
   protected readonly canRecord = this.session.canRecordPurchases;
@@ -32,6 +35,8 @@ export class PurchaseListPage {
   protected readonly error = signal('');
   protected readonly success = signal('');
   protected readonly hasMore = signal(false);
+  protected readonly detailOpen = recordsDetailOpen(this.router, this.basePath);
+  protected readonly selectedId = recordsSelectedId(this.router, this.basePath);
   private loadGeneration = 0;
   protected readonly form = this.formBuilder.nonNullable.group({
     supplierId: '',
@@ -45,6 +50,12 @@ export class PurchaseListPage {
     }
 
     void this.reload();
+    watchRecordsNavigation(this.router, this.injector, this.basePath, (message) => {
+      if (message) {
+        this.success.set(message);
+      }
+      void this.reload();
+    });
   }
 
   protected money(value: number): string {

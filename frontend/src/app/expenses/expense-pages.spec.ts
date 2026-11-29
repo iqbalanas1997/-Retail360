@@ -70,6 +70,7 @@ describe('expense screens', () => {
   it('rejects a zero amount before saving and reuses the operation id after a failure', async () => {
     remember('Manager');
     const harness = await open('/expenses/new');
+    flushListQuiet();
     await turn();
     harness.detectChanges();
     const root = harness.fixture.nativeElement as HTMLElement;
@@ -105,6 +106,7 @@ describe('expense screens', () => {
     expect(retry.request.body.operationId).toBe(operationId);
     retry.flush(expense('expense-2', 'utilities', 8.75));
     await turn();
+    flushListQuiet();
     TestBed.inject(HttpTestingController)
       .expectOne('/api/expenses/expense-2')
       .flush(expense('expense-2', 'utilities', 8.75));
@@ -117,6 +119,7 @@ describe('expense screens', () => {
   it('saves an edit and asks before removing the expense', async () => {
     remember('Admin');
     const harness = await open('/expenses/expense-1');
+    flushListQuiet();
     TestBed.inject(HttpTestingController).expectOne('/api/expenses/expense-1').flush(expense());
     await turn();
     harness.detectChanges();
@@ -154,6 +157,7 @@ describe('expense screens', () => {
   it('hides write actions from inventory staff', async () => {
     remember('Inventory Staff');
     const harness = await open('/expenses/expense-1');
+    flushListQuiet();
     TestBed.inject(HttpTestingController).expectOne('/api/expenses/expense-1').flush(expense());
     await turn();
     harness.detectChanges();
@@ -209,13 +213,18 @@ function flushList(body: { expenses: ReturnType<typeof expense>[]; total: number
 }
 
 function setControl(harness: RouterTestingHarness, name: string, value: string): void {
-  const routed = harness.fixture.debugElement.query(By.directive(ExpenseListPage))
-    ?? harness.fixture.debugElement.query(By.directive(ExpenseFormPage));
+  const formPage = harness.fixture.debugElement.query(By.directive(ExpenseFormPage));
+  const listPage = harness.fixture.debugElement.query(By.directive(ExpenseListPage));
+  const routed = formPage ?? listPage;
   const instance = (routed?.componentInstance ?? harness.fixture.componentInstance) as {
     form: { controls: Record<string, { setValue: (next: string) => void }> };
   };
   instance.form.controls[name].setValue(value);
   harness.detectChanges();
+}
+
+function flushListQuiet(): void {
+  flushList({ expenses: [], total: 0 });
 }
 
 function clickButton(root: HTMLElement, label: string): void {

@@ -1,74 +1,109 @@
-<form class="toolbar" [formGroup]="form" (ngSubmit)="search()">
-  <label>
-    From
-    <input type="date" formControlName="from" />
-  </label>
-  <label>
-    To
-    <input type="date" formControlName="to" />
-  </label>
-  <label>
-    Category
-    <select formControlName="category">
-      <option value="">All categories</option>
-      @for (category of categories; track category.value) {
-        <option [value]="category.value">{{ category.label }}</option>
-      }
-    </select>
-  </label>
-  <button type="submit">Search</button>
-  @if (canWrite()) {
-    <a class="button" routerLink="/expenses/new">New expense</a>
-  }
-</form>
-
-@if (error()) {
-  <p class="notice error" role="alert">{{ error() }}</p>
-  <button type="button" class="secondary" (click)="reload()">Try again</button>
-}
-
-@if (success()) {
-  <p class="notice ok" role="status">{{ success() }}</p>
-}
-
-@if (!loading()) {
-  <p class="list-total">Total {{ money(total()) }}</p>
-}
-
-@if (loading()) {
-  <p class="status">Loading expenses…</p>
-} @else if (expenses().length === 0 && !error()) {
-  <p class="status">No expenses match this filter.</p>
-} @else if (expenses().length > 0) {
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Date</th>
-          <th>Category</th>
-          <th class="money">Amount</th>
-          <th>Payment</th>
-          <th>Notes</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (expense of expenses(); track expense.id) {
-          <tr>
-            <td>{{ expense.expenseDate }}</td>
-            <td>{{ categoryLabel(expense.category) }}</td>
-            <td class="money">{{ money(expense.amount) }}</td>
-            <td>Cash</td>
-            <td>{{ expense.notes }}</td>
-            <td><a [routerLink]="['/expenses', expense.id]">Open</a></td>
-          </tr>
+<div class="records-page">
+  <form class="records-composer" [formGroup]="form" (ngSubmit)="search()">
+    <label class="records-composer-field">
+      <span class="records-field-label">From</span>
+      <input type="date" formControlName="from" />
+    </label>
+    <label class="records-composer-field">
+      <span class="records-field-label">To</span>
+      <input type="date" formControlName="to" />
+    </label>
+    <label class="records-composer-field">
+      <span class="records-field-label">Category</span>
+      <select formControlName="category">
+        <option value="">All categories</option>
+        @for (category of categories; track category.value) {
+          <option [value]="category.value">{{ category.label }}</option>
         }
-      </tbody>
-    </table>
-  </div>
-  @if (hasMore()) {
-    <button type="button" class="secondary" (click)="showMore()" [disabled]="loadingMore()">
-      {{ loadingMore() ? 'Loading…' : 'Show more' }}
-    </button>
+      </select>
+    </label>
+    <button type="submit">Search</button>
+    @if (canWrite()) {
+      <a
+        class="button records-new"
+        routerLink="/expenses/new"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        New expense
+      </a>
+    }
+  </form>
+
+  @if (error()) {
+    <p class="notice error" role="alert">{{ error() }}</p>
+    <button type="button" class="secondary" (click)="reload()">Try again</button>
   }
-}
+
+  @if (success()) {
+    <p class="notice ok" role="status">{{ success() }}</p>
+  }
+
+  <div class="records-layout">
+    <section class="records-panel" aria-label="Expense list">
+      <header class="records-panel-head">
+        <div class="records-panel-heading">
+          <h2 class="records-panel-title">Expenses</h2>
+          @if (!loading()) {
+            <span class="stock-chip">{{ expenses().length }}</span>
+          }
+        </div>
+        @if (!loading()) {
+          <p class="list-total">Total {{ money(total()) }}</p>
+        }
+      </header>
+
+      <div class="records-panel-body">
+        @if (loading()) {
+          <p class="status records-list-empty">Loading expenses…</p>
+        } @else if (expenses().length === 0 && !error()) {
+          <p class="status records-list-empty">No expenses match this filter.</p>
+        } @else if (expenses().length > 0) {
+          <div class="table-wrap records-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Category</th>
+                  <th class="money">Amount</th>
+                  <th>Payment</th>
+                  <th>Notes</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (expense of expenses(); track expense.id) {
+                  <tr [class.records-row-active]="selectedId() === expense.id">
+                    <td>{{ expense.expenseDate }}</td>
+                    <td>{{ categoryLabel(expense.category) }}</td>
+                    <td class="money records-num">{{ money(expense.amount) }}</td>
+                    <td>Cash</td>
+                    <td>{{ expense.notes }}</td>
+                    <td>
+                      <a class="records-open" [routerLink]="['/expenses', expense.id]">Open</a>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (hasMore()) {
+            <button type="button" class="secondary" (click)="showMore()" [disabled]="loadingMore()">
+              {{ loadingMore() ? 'Loading…' : 'Show more' }}
+            </button>
+          }
+        }
+      </div>
+    </section>
+
+    <section class="records-panel records-detail-panel" aria-label="Expense editor">
+      @if (!detailOpen()) {
+        <p class="records-empty">
+          <span class="records-empty-title">No expense selected</span>
+          <span class="records-empty-copy">Open a row from the list, or start a new record.</span>
+        </p>
+      }
+      <router-outlet />
+    </section>
+  </div>
+</div>

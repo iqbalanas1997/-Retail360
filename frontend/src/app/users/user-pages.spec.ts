@@ -96,6 +96,7 @@ describe('user screens', () => {
     expect(JSON.stringify(created.request.body)).not.toContain('passwordHash');
     created.flush(user('counter', 'user-2'));
     await turn();
+    http.expectOne('/api/users?activeOnly=false&limit=50&offset=0').flush([]);
     http.expectOne('/api/users/user-2').flush(user('counter', 'user-2'));
     await turn();
     harness.detectChanges();
@@ -157,6 +158,14 @@ async function open(url: string): Promise<RouterTestingHarness> {
   });
   const harness = await RouterTestingHarness.create();
   await harness.navigateByUrl(url);
+  if (url.startsWith('/users/')) {
+    await turn();
+    const http = TestBed.inject(HttpTestingController);
+    const pending = http.match('/api/users?activeOnly=false&limit=50&offset=0');
+    for (const request of pending) {
+      request.flush([]);
+    }
+  }
   return harness;
 }
 
@@ -187,7 +196,11 @@ function text(harness: RouterTestingHarness): string {
 }
 
 function setInput(root: HTMLElement, name: string, value: string): void {
-  const input = root.querySelector(`[formcontrolname="${name}"]`) as HTMLInputElement;
+  const detail = root.querySelector('.records-detail-panel');
+  const input = (
+    detail?.querySelector(`[formcontrolname="${name}"]`) ??
+    root.querySelector(`[formcontrolname="${name}"]`)
+  ) as HTMLInputElement;
   input.value = value;
   input.dispatchEvent(new Event('input'));
 }

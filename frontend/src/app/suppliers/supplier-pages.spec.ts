@@ -247,7 +247,7 @@ describe('supplier screens', () => {
     const root = harness.fixture.nativeElement as HTMLElement;
     setInput(root, 'name', '  Sufi  ');
     setInput(root, 'phone', ' 0300 ');
-    const save = root.querySelector('button[type="submit"]') as HTMLButtonElement;
+    const save = root.querySelector('.records-detail-panel button[type="submit"]') as HTMLButtonElement;
     save.click();
     save.click();
     const http = TestBed.inject(HttpTestingController);
@@ -268,12 +268,13 @@ describe('supplier screens', () => {
     harness.detectChanges();
 
     expect(text(harness)).toContain('A supplier with this name already exists.');
-    expect((root.querySelector('input[formcontrolname="name"]') as HTMLInputElement).value).toBe('  Sufi  ');
+    expect(formInput(root, 'name').value).toBe('  Sufi  ');
 
     save.click();
     const retry = http.expectOne({ method: 'POST', url: '/api/suppliers' });
     retry.flush(supplier('Sufi'));
     await turn();
+    flushList([]);
     http.expectOne('/api/suppliers/supplier-1').flush(supplier('Sufi'));
     await turn();
     flushHistory();
@@ -302,7 +303,7 @@ describe('supplier screens', () => {
 
     expect(TestBed.inject(Router).url).toBe('/suppliers/new');
     expect(text(harness)).toContain('Phone must be between 1 and 40 characters.');
-    expect((root.querySelector('input[formcontrolname="name"]') as HTMLInputElement).value).toBe('Sufi');
+    expect(formInput(root, 'name').value).toBe('Sufi');
 
     clickButton(root, 'Save supplier');
     http.expectOne({ method: 'POST', url: '/api/suppliers' }).flush(
@@ -313,7 +314,7 @@ describe('supplier screens', () => {
     harness.detectChanges();
 
     expect(text(harness)).toContain('You do not have access to this action.');
-    expect((root.querySelector('input[formcontrolname="name"]') as HTMLInputElement).value).toBe('Sufi');
+    expect(formInput(root, 'name').value).toBe('Sufi');
 
     clickButton(root, 'Save supplier');
     http.expectOne({ method: 'POST', url: '/api/suppliers' }).error(new ProgressEvent('error'));
@@ -322,7 +323,7 @@ describe('supplier screens', () => {
 
     expect(text(harness)).toContain('The shop API could not be reached.');
     expect(text(harness)).toContain('Save supplier');
-    expect((root.querySelector('input[formcontrolname="name"]') as HTMLInputElement).value).toBe('Sufi');
+    expect(formInput(root, 'name').value).toBe('Sufi');
   });
 
   it('shows a missing supplier instead of an empty form', async () => {
@@ -422,9 +423,7 @@ describe('supplier screens', () => {
 
     expect(TestBed.inject(Router).url).toBe('/suppliers/supplier-1');
     expect(text(harness)).toContain('Supplier could not be removed.');
-    expect((harness.fixture.nativeElement.querySelector('input[formcontrolname="name"]') as HTMLInputElement).value).toBe(
-      'Sufi',
-    );
+    expect(formInput(harness.fixture.nativeElement, 'name').value).toBe('Sufi');
   });
 
   it('removes a supplier after confirmation', async () => {
@@ -601,6 +600,10 @@ async function open(url = '/suppliers'): Promise<RouterTestingHarness> {
   });
   const harness = await RouterTestingHarness.create();
   await harness.navigateByUrl(url);
+  if (url.startsWith('/suppliers/')) {
+    await turn();
+    flushList([]);
+  }
   return harness;
 }
 
@@ -671,9 +674,16 @@ function expectHistory(http: HttpTestingController, id: string, offset: string) 
 }
 
 function flushList(body: ReturnType<typeof supplier>[]): void {
-  TestBed.inject(HttpTestingController)
-    .expectOne('/api/suppliers?activeOnly=false&limit=50&offset=0')
-    .flush(body);
+  const http = TestBed.inject(HttpTestingController);
+  const pending = http.match('/api/suppliers?activeOnly=false&limit=50&offset=0');
+  if (pending.length === 0) {
+    http.expectOne('/api/suppliers?activeOnly=false&limit=50&offset=0').flush(body);
+    return;
+  }
+
+  for (const request of pending) {
+    request.flush(body);
+  }
 }
 
 function expectSupplierQuery(
@@ -694,9 +704,18 @@ function text(harness: RouterTestingHarness): string {
 }
 
 function setInput(root: HTMLElement, name: string, value: string): void {
-  const input = root.querySelector(`[formcontrolname="${name}"]`) as HTMLInputElement;
+  const detail = root.querySelector('.records-detail-panel');
+  const input = (
+    detail?.querySelector(`[formcontrolname="${name}"]`) ??
+    root.querySelector(`[formcontrolname="${name}"]`)
+  ) as HTMLInputElement;
   input.value = value;
   input.dispatchEvent(new Event('input'));
+}
+
+function formInput(root: HTMLElement, name: string): HTMLInputElement {
+  const detail = root.querySelector('.records-detail-panel') as HTMLElement;
+  return detail.querySelector(`[formcontrolname="${name}"]`) as HTMLInputElement;
 }
 
 function clickButton(root: HTMLElement, label: string): void {

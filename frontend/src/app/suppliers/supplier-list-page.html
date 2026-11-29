@@ -1,61 +1,105 @@
-<form class="toolbar" [formGroup]="form" (ngSubmit)="search()">
-  <label>
-    Search name
-    <input formControlName="name" />
-  </label>
-  <label class="check">
-    <input type="checkbox" formControlName="activeOnly" />
-    Active suppliers only
-  </label>
-  <button type="submit">Search</button>
-  @if (canWrite()) {
-    <a class="button" routerLink="/suppliers/new">New supplier</a>
+<div class="records-page">
+  <form class="records-composer" [formGroup]="form" (ngSubmit)="search()">
+    <label class="records-composer-field">
+      <span class="records-field-label">Search name</span>
+      <input formControlName="name" />
+    </label>
+    <label class="check records-composer-check">
+      <input type="checkbox" formControlName="activeOnly" />
+      Active suppliers only
+    </label>
+    <button type="submit">Search</button>
+    @if (canWrite()) {
+      <a
+        class="button records-new"
+        routerLink="/suppliers/new"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        New supplier
+      </a>
+    }
+  </form>
+
+  @if (error()) {
+    <p class="notice error" role="alert">{{ error() }}</p>
+    <button type="button" class="secondary" (click)="reload()">Try again</button>
   }
-</form>
 
-@if (error()) {
-  <p class="notice error" role="alert">{{ error() }}</p>
-  <button type="button" class="secondary" (click)="reload()">Try again</button>
-}
+  @if (success()) {
+    <p class="notice ok" role="status">{{ success() }}</p>
+  }
 
-@if (success()) {
-  <p class="notice ok" role="status">{{ success() }}</p>
-}
+  <div class="records-layout">
+    <section class="records-panel" aria-label="Supplier list">
+      <header class="records-panel-head">
+        <div class="records-panel-heading">
+          <h2 class="records-panel-title">Suppliers</h2>
+          @if (!loading()) {
+            <span class="stock-chip">{{ suppliers().length }}</span>
+          }
+        </div>
+      </header>
 
-@if (loading()) {
-  <p class="status">Loading suppliers…</p>
-} @else if (suppliers().length === 0 && !error()) {
-  <p class="status">No suppliers match this search.</p>
-} @else if (suppliers().length > 0) {
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Contact</th>
-          <th>Phone</th>
-          <th>Email</th>
-          <th>Status</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (supplier of suppliers(); track supplier.id) {
-          <tr>
-            <td>{{ supplier.name }}</td>
-            <td>{{ supplier.contactPerson }}</td>
-            <td>{{ supplier.phone }}</td>
-            <td>{{ supplier.email }}</td>
-            <td>{{ status(supplier) }}</td>
-            <td><a [routerLink]="['/suppliers', supplier.id]">Open</a></td>
-          </tr>
+      <div class="records-panel-body">
+        @if (loading()) {
+          <p class="status records-list-empty">Loading suppliers…</p>
+        } @else if (suppliers().length === 0 && !error()) {
+          <p class="status records-list-empty">No suppliers match this search.</p>
+        } @else if (suppliers().length > 0) {
+          <div class="table-wrap records-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Contact</th>
+                  <th>Phone</th>
+                  <th>Email</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (supplier of suppliers(); track supplier.id) {
+                  <tr [class.records-row-active]="selectedId() === supplier.id">
+                    <td>{{ supplier.name }}</td>
+                    <td>{{ supplier.contactPerson }}</td>
+                    <td>{{ supplier.phone }}</td>
+                    <td>{{ supplier.email }}</td>
+                    <td>
+                      <span
+                        class="stock-badge"
+                        [class.stock-badge-ok]="supplier.isActive"
+                        [class.stock-badge-off]="!supplier.isActive"
+                      >
+                        {{ status(supplier) }}
+                      </span>
+                    </td>
+                    <td>
+                      <a class="records-open" [routerLink]="['/suppliers', supplier.id]">Open</a>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (hasMore()) {
+            <button type="button" class="secondary" [disabled]="loadingMore()" (click)="showMore()">
+              {{ loadingMore() ? 'Loading…' : 'Show more' }}
+            </button>
+          }
         }
-      </tbody>
-    </table>
+      </div>
+    </section>
+
+    <section class="records-panel records-detail-panel" aria-label="Supplier editor">
+      @if (!detailOpen()) {
+        <p class="records-empty">
+          <span class="records-empty-title">No supplier selected</span>
+          <span class="records-empty-copy">Open a row from the list, or start a new record.</span>
+        </p>
+      }
+      <router-outlet />
+    </section>
   </div>
-  @if (hasMore()) {
-    <button type="button" class="secondary" [disabled]="loadingMore()" (click)="showMore()">
-      {{ loadingMore() ? 'Loading…' : 'Show more' }}
-    </button>
-  }
-}
+</div>

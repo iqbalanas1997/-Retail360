@@ -1,16 +1,17 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, Injector, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { ApiError } from '../core/api-error';
+import { recordsDetailOpen, recordsSelectedId, watchRecordsNavigation } from '../core/records-board';
 import { SessionService } from '../core/session.service';
 import { SupplierApi } from '../core/supplier-api.service';
 import { type Supplier } from '../core/supplier.models';
 
 @Component({
   selector: 'app-supplier-list-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './supplier-list-page.html',
 })
 export class SupplierListPage {
@@ -18,6 +19,8 @@ export class SupplierListPage {
   private readonly api = inject(SupplierApi);
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  private readonly basePath = '/suppliers';
 
   protected readonly pageSize = 50;
   protected readonly canWrite = this.session.canWriteSuppliers;
@@ -27,6 +30,8 @@ export class SupplierListPage {
   protected readonly error = signal('');
   protected readonly success = signal('');
   protected readonly hasMore = signal(false);
+  protected readonly detailOpen = recordsDetailOpen(this.router, this.basePath);
+  protected readonly selectedId = recordsSelectedId(this.router, this.basePath);
   private loadGeneration = 0;
   protected readonly form = this.formBuilder.nonNullable.group({
     name: '',
@@ -40,6 +45,12 @@ export class SupplierListPage {
     }
 
     void this.reload();
+    watchRecordsNavigation(this.router, this.injector, this.basePath, (message) => {
+      if (message) {
+        this.success.set(message);
+      }
+      void this.reload();
+    });
   }
 
   protected status(supplier: Supplier): string {

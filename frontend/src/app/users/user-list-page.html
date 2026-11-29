@@ -1,57 +1,101 @@
-<form class="toolbar" [formGroup]="form" (ngSubmit)="search()">
-  <label>
-    Name
-    <input formControlName="name" />
-  </label>
-  <label>
-    <input type="checkbox" formControlName="activeOnly" />
-    Active only
-  </label>
-  <button type="submit">Search</button>
-  @if (canManage()) {
-    <a class="button" routerLink="/users/new">New user</a>
+<div class="records-page">
+  <form class="records-composer" [formGroup]="form" (ngSubmit)="search()">
+    <label class="records-composer-field">
+      <span class="records-field-label">Name</span>
+      <input formControlName="name" />
+    </label>
+    <label class="check records-composer-check">
+      <input type="checkbox" formControlName="activeOnly" />
+      Active only
+    </label>
+    <button type="submit">Search</button>
+    @if (canManage()) {
+      <a
+        class="button records-new"
+        routerLink="/users/new"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        New user
+      </a>
+    }
+  </form>
+
+  @if (error()) {
+    <p class="notice error" role="alert">{{ error() }}</p>
+    <button type="button" class="secondary" (click)="reload()">Try again</button>
   }
-</form>
 
-@if (error()) {
-  <p class="notice error" role="alert">{{ error() }}</p>
-  <button type="button" class="secondary" (click)="reload()">Try again</button>
-}
+  @if (success()) {
+    <p class="notice ok" role="status">{{ success() }}</p>
+  }
 
-@if (success()) {
-  <p class="notice ok" role="status">{{ success() }}</p>
-}
+  <div class="records-layout">
+    <section class="records-panel" aria-label="User list">
+      <header class="records-panel-head">
+        <div class="records-panel-heading">
+          <h2 class="records-panel-title">Users</h2>
+          @if (!loading()) {
+            <span class="stock-chip">{{ users().length }}</span>
+          }
+        </div>
+      </header>
 
-@if (loading()) {
-  <p class="status">Loading users…</p>
-} @else if (users().length === 0 && !error()) {
-  <p class="status">No users match this search.</p>
-} @else if (users().length > 0) {
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>User name</th>
-          <th>Role</th>
-          <th>Status</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (user of users(); track user.id) {
-          <tr>
-            <td>{{ user.userName }}</td>
-            <td>{{ user.role }}</td>
-            <td>{{ status(user) }}</td>
-            <td><a [routerLink]="['/users', user.id]">Open</a></td>
-          </tr>
+      <div class="records-panel-body">
+        @if (loading()) {
+          <p class="status records-list-empty">Loading users…</p>
+        } @else if (users().length === 0 && !error()) {
+          <p class="status records-list-empty">No users match this search.</p>
+        } @else if (users().length > 0) {
+          <div class="table-wrap records-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>User name</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (user of users(); track user.id) {
+                  <tr [class.records-row-active]="selectedId() === user.id">
+                    <td>{{ user.userName }}</td>
+                    <td>{{ user.role }}</td>
+                    <td>
+                      <span
+                        class="stock-badge"
+                        [class.stock-badge-ok]="user.isActive"
+                        [class.stock-badge-off]="!user.isActive"
+                      >
+                        {{ status(user) }}
+                      </span>
+                    </td>
+                    <td>
+                      <a class="records-open" [routerLink]="['/users', user.id]">Open</a>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (hasMore()) {
+            <button type="button" class="secondary" [disabled]="loadingMore()" (click)="showMore()">
+              {{ loadingMore() ? 'Loading…' : 'Show more' }}
+            </button>
+          }
         }
-      </tbody>
-    </table>
+      </div>
+    </section>
+
+    <section class="records-panel records-detail-panel" aria-label="User editor">
+      @if (!detailOpen()) {
+        <p class="records-empty">
+          <span class="records-empty-title">No user selected</span>
+          <span class="records-empty-copy">Open a row from the list, or start a new record.</span>
+        </p>
+      }
+      <router-outlet />
+    </section>
   </div>
-  @if (hasMore()) {
-    <button type="button" class="secondary" [disabled]="loadingMore()" (click)="showMore()">
-      {{ loadingMore() ? 'Loading…' : 'Show more' }}
-    </button>
-  }
-}
+</div>
