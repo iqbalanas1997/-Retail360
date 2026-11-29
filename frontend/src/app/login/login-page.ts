@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { ApiError } from '../core/api-error';
+import { homePathFor } from '../core/home-path';
 import { SessionService } from '../core/session.service';
 import { ShopApi } from '../core/shop-api.service';
 
@@ -43,9 +44,7 @@ export class LoginPage {
     try {
       const response = await firstValueFrom(this.api.login(userName.trim(), password));
       this.session.remember(response);
-      const home =
-        this.session.canCompleteSales() && !this.session.canViewReports() ? '/pos' : '/catalog/products';
-      await this.router.navigateByUrl(home);
+      await this.router.navigateByUrl(homePathFor(this.session));
     } catch (error) {
       this.error.set(error instanceof ApiError ? error.message : 'The request failed.');
     } finally {

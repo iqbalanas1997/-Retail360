@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 
+import { homePathFor } from './home-path';
 import { SessionService } from './session.service';
 
 export const authGuard: CanActivateFn = () => {
@@ -18,5 +19,5 @@ export const guestGuard: CanActivateFn = () => {
     return true;
   }
 
-  return inject(Router).createUrlTree(['/catalog/products']);
+  return inject(Router).createUrlTree([homePathFor(session)]);
 };

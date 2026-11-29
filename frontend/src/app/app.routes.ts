@@ -7,6 +7,8 @@ import { NamedCatalogPage, type NamedCatalogTab } from './catalog/named-catalog-
 import { ProductFormPage } from './catalog/product-form-page';
 import { ProductListPage } from './catalog/product-list-page';
 import { authGuard, guestGuard } from './core/auth.guard';
+import { homePathFor } from './core/home-path';
+import { SessionService } from './core/session.service';
 import { CustomerFormPage } from './customers/customer-form-page';
 import { CustomerListPage } from './customers/customer-list-page';
 import { DashboardPage } from './dashboard/dashboard-page';
@@ -32,7 +34,7 @@ export const routes: Routes = [
     component: Shell,
     canActivate: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'catalog/products' },
+      { path: '', pathMatch: 'full', redirectTo: shopHomeRedirect() },
       { path: 'dashboard', component: DashboardPage, data: { title: 'Dashboard' } },
       { path: 'catalog/products', component: ProductListPage, data: { title: 'Products' } },
       { path: 'catalog/products/new', component: ProductFormPage, data: { title: 'New product' } },
@@ -97,10 +99,14 @@ export const routes: Routes = [
       },
       { path: 'audit', component: AuditPage, data: { title: 'Audit' } },
       { path: 'sales/:id', component: SaleDetailPage, data: { title: 'Receipt' } },
-      { path: '**', redirectTo: 'catalog/products' },
+      { path: '**', redirectTo: shopHomeRedirect() },
     ],
   },
 ];
+
+function shopHomeRedirect(): RedirectFunction {
+  return () => inject(Router).createUrlTree([homePathFor(inject(SessionService))]);
+}
 
 function catalogNamesRedirect(tab: NamedCatalogTab): RedirectFunction {
   return () => inject(Router).createUrlTree(['/catalog/names'], { queryParams: { tab } });

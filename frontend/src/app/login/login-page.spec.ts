@@ -18,7 +18,8 @@ describe('LoginPage', () => {
       providers: [
         provideRouter([
           { path: 'pos', component: DestinationStub },
-          { path: 'catalog/products', component: DestinationStub },
+          { path: 'dashboard', component: DestinationStub },
+          { path: 'inventory', component: DestinationStub },
         ]),
         provideHttpClient(withInterceptors([authInterceptor])),
         provideHttpClientTesting(),
@@ -67,7 +68,7 @@ describe('LoginPage', () => {
     requests[0].flush({ error: 'The user name or password is incorrect.' }, { status: 401, statusText: 'Unauthorized' });
   });
 
-  it('opens the counter for a cashier and the catalog for an admin', async () => {
+  it('opens the counter for a cashier and the dashboard for an admin', async () => {
     const fixture = TestBed.createComponent(LoginPage);
     fixture.detectChanges();
     setInput(fixture.nativeElement, 'username', 'cashier');
@@ -88,7 +89,19 @@ describe('LoginPage', () => {
     TestBed.inject(HttpTestingController).expectOne('/api/auth/login').flush(session('Admin'));
     await admin.whenStable();
 
-    expect(TestBed.inject(Router).url).toBe('/catalog/products');
+    expect(TestBed.inject(Router).url).toBe('/dashboard');
+  });
+
+  it('opens inventory for inventory staff', async () => {
+    const fixture = TestBed.createComponent(LoginPage);
+    fixture.detectChanges();
+    setInput(fixture.nativeElement, 'username', 'stock');
+    setInput(fixture.nativeElement, 'current-password', 'shop-secret');
+    submit(fixture.nativeElement);
+    TestBed.inject(HttpTestingController).expectOne('/api/auth/login').flush(session('Inventory Staff'));
+    await fixture.whenStable();
+
+    expect(TestBed.inject(Router).url).toBe('/inventory');
   });
 });
 

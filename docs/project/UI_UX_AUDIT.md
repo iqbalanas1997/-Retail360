@@ -46,7 +46,7 @@ Role gates that the layout must keep:
 
 The sidebar is deep ink with paper text. Group labels are quiet toggles (tracked uppercase with «/»). Open/closed state per group is stored in `localStorage` as `retail360.shell.navGroups` (defaults all open). Navigating into a closed group opens it so the active link stays visible. Active routes use a quiet green accent bar and soft fill. On wide screens a quiet « » control collapses the rail to first-letter marks with native `title` tooltips (`retail360.shell.navCollapsed`); in that letter-rail mode every link stays shown and group headers hide. Below 768px rail collapse is ignored; the Menu drawer keeps the same group toggles and still closes after a route.
 
-A cashier still sees catalog, inventory, suppliers, purchases, and expenses before POS. Sign-in goes to `/catalog/products` (`login-page.ts`). That is the right home for someone editing products and the wrong home for someone selling.
+Sign-in uses role homes in `home-path.ts`: Admin/Manager → `/dashboard`, Cashier → `/pos`, Inventory Staff → `/inventory`. POS stays first in the shell for roles that can sell.
 
 On a narrow screen the same links wrap across the top before any work starts.
 
@@ -248,7 +248,7 @@ Checked against the shell and the counter on 2026-11-21. Shared chrome Phase 1 u
 | Id | Status |
 | --- | --- |
 | U1, U2, U4, U5 | Done on the counter. The sale stays on `/pos`, the shelf is remembered, the next quantity returns to 1, and customer search and outstanding stay closed for a walk-in cash sale. The counter is entry, cart, and checkout. A repeat scan on the same shelf increases that line. The next scan clears the on-screen receipt. Browse and search open in a dialog; a row click adds |
-| U3 | Done for the cashier landing page and for menu order. POS is first under Daily operations for Admin, Manager, and Cashier. Admin and Manager still sign in to `/catalog/products` |
+| U3 | Done. POS is first under Daily operations for Admin, Manager, and Cashier. Sign-in homes: Admin/Manager → `/dashboard`, Cashier → `/pos`, Inventory Staff → `/inventory` |
 | U8 | Done. Below 768px the links are in a Menu drawer. Choosing a route closes it. The page is not pushed down. Drawer matches the ink sidebar |
 | Shared chrome | Done Phase 1. Soft `--line` borders, white inputs/cards/tables, quieter topbar, and calmer notices apply shop-wide from `styles.scss`. POS panels keep their own white entry/cart and green checkout. Sidebar: ink rail, group expand/collapse with localStorage, desktop letter-rail collapse; letter-rail shows all links |
 | U7, U11 | Done Phase 2. Purchase product Enter finds products and does not save. Sales history shows Cash or Credit. Receipt layout is clearer. Expenses list and form use the soft chrome; payment stays cash text. Menu drawer unchanged at ~390px |
