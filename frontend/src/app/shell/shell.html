@@ -1,10 +1,38 @@
+<svg class="icon-sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-pos" viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></symbol>
+    <symbol id="i-sales" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></symbol>
+    <symbol id="i-purchases" viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></symbol>
+    <symbol id="i-expenses" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h11v4M4 7v10a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2zM16 14h1.5"/></symbol>
+    <symbol id="i-products" viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9zM7.5 7.5h.01"/></symbol>
+    <symbol id="i-names" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+    <symbol id="i-inventory" viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12M7 21v-8h10v8M7 17h10"/></symbol>
+    <symbol id="i-suppliers" viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 10h4l4 4v2h-8M6 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01"/></symbol>
+    <symbol id="i-customers" viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3"/></symbol>
+    <symbol id="i-dashboard" viewBox="0 0 24 24"><path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6zM12 11a2.5 2.5 0 1 0 0-.01M8 16.5a4.5 4.5 0 0 1 8 0"/></symbol>
+    <symbol id="i-audit" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-rail" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM9 4v16M14 10l-2 2 2 2"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><path d="M3 18l5-12 5 12M4.7 14h6.6M15 18l3.5-8 3.5 8M15.9 16h5.2"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><path d="M14 10a4 4 0 1 0-1.2 2.8L21 21M17 17l2-2M19 19l1.5-1.5"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l-5-5 5-5M5 12h11"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  </defs>
+</svg>
+
 <div class="shell" [class.nav-open]="navOpen()" [class.nav-collapsed]="navCollapsed()">
   <button type="button" class="nav-backdrop" (click)="closeNav()" [hidden]="!navOpen()" aria-label="Close menu"></button>
   <aside class="sidebar" aria-label="Shop navigation">
     <div class="brand-row">
       <p class="brand">
-        <span class="brand-full">Retail360</span>
         <span class="brand-mark" aria-hidden="true">R</span>
+        <span class="brand-full">
+          <span class="brand-name">Retail360</span>
+          <span class="brand-tag">Grocery shop</span>
+        </span>
       </p>
       <button
         type="button"
@@ -14,125 +42,127 @@
         [attr.aria-label]="navCollapsed() ? 'Expand menu' : 'Collapse menu'"
         [title]="navCollapsed() ? 'Expand menu' : 'Collapse menu'"
       >
-        {{ navCollapsed() ? '»' : '«' }}
+        <svg class="nav-icon" aria-hidden="true"><use href="#i-rail" /></svg>
       </button>
     </div>
 
-    <section class="nav-group">
-      <button
-        type="button"
-        class="nav-label"
-        (click)="toggleGroup('daily')"
-        [attr.aria-expanded]="groupOpen('daily')"
-      >
-        <span class="nav-label-text">Daily operations</span>
-        <span class="nav-group-mark" aria-hidden="true">{{ groupOpen('daily') ? '«' : '»' }}</span>
-      </button>
-      <div class="nav-group-links" [hidden]="!linksVisible('daily')">
-        @if (session.canCompleteSales()) {
-          <a routerLink="/pos" routerLinkActive="active" title="POS" (click)="closeNav()">
-            <span class="nav-mark" aria-hidden="true">P</span>
-            <span class="nav-text">POS</span>
-          </a>
-        }
-        <a routerLink="/sales" routerLinkActive="active" title="Sales" (click)="closeNav()">
-          <span class="nav-mark" aria-hidden="true">S</span>
-          <span class="nav-text">Sales</span>
-        </a>
-        <a routerLink="/purchases" routerLinkActive="active" title="Purchases" (click)="closeNav()">
-          <span class="nav-mark" aria-hidden="true">P</span>
-          <span class="nav-text">Purchases</span>
-        </a>
-        <a routerLink="/expenses" routerLinkActive="active" title="Expenses" (click)="closeNav()">
-          <span class="nav-mark" aria-hidden="true">E</span>
-          <span class="nav-text">Expenses</span>
-        </a>
-      </div>
-    </section>
-
-    <section class="nav-group">
-      <button
-        type="button"
-        class="nav-label"
-        (click)="toggleGroup('catalog')"
-        [attr.aria-expanded]="groupOpen('catalog')"
-      >
-        <span class="nav-label-text">Products and inventory</span>
-        <span class="nav-group-mark" aria-hidden="true">{{ groupOpen('catalog') ? '«' : '»' }}</span>
-      </button>
-      <div class="nav-group-links" [hidden]="!linksVisible('catalog')">
-        <a routerLink="/catalog/products" routerLinkActive="active" title="Products" (click)="closeNav()">
-          <span class="nav-mark" aria-hidden="true">P</span>
-          <span class="nav-text">Products</span>
-        </a>
-        <a routerLink="/catalog/names" routerLinkActive="active" title="Catalog names" (click)="closeNav()">
-          <span class="nav-mark" aria-hidden="true">N</span>
-          <span class="nav-text">Catalog names</span>
-        </a>
-        <a routerLink="/inventory" routerLinkActive="active" title="Inventory" (click)="closeNav()">
-          <span class="nav-mark" aria-hidden="true">I</span>
-          <span class="nav-text">Inventory</span>
-        </a>
-      </div>
-    </section>
-
-    <section class="nav-group">
-      <button
-        type="button"
-        class="nav-label"
-        (click)="toggleGroup('people')"
-        [attr.aria-expanded]="groupOpen('people')"
-      >
-        <span class="nav-label-text">People</span>
-        <span class="nav-group-mark" aria-hidden="true">{{ groupOpen('people') ? '«' : '»' }}</span>
-      </button>
-      <div class="nav-group-links" [hidden]="!linksVisible('people')">
-        <a routerLink="/suppliers" routerLinkActive="active" title="Suppliers" (click)="closeNav()">
-          <span class="nav-mark" aria-hidden="true">S</span>
-          <span class="nav-text">Suppliers</span>
-        </a>
-        @if (session.canWriteCustomers()) {
-          <a routerLink="/customers" routerLinkActive="active" title="Customers" (click)="closeNav()">
-            <span class="nav-mark" aria-hidden="true">C</span>
-            <span class="nav-text">Customers</span>
-          </a>
-        }
-      </div>
-    </section>
-
-    @if (session.canViewReports() || session.canManageUsers() || session.canViewAudit()) {
+    <nav class="nav-groups">
       <section class="nav-group">
         <button
           type="button"
           class="nav-label"
-          (click)="toggleGroup('management')"
-          [attr.aria-expanded]="groupOpen('management')"
+          (click)="toggleGroup('daily')"
+          [attr.aria-expanded]="groupOpen('daily')"
         >
-          <span class="nav-label-text">Management</span>
-          <span class="nav-group-mark" aria-hidden="true">{{ groupOpen('management') ? '«' : '»' }}</span>
+          <span class="nav-label-text">Daily operations</span>
+          <svg class="nav-group-mark" aria-hidden="true"><use href="#i-chevron" /></svg>
         </button>
-        <div class="nav-group-links" [hidden]="!linksVisible('management')">
-          @if (session.canViewReports()) {
-            <a routerLink="/dashboard" routerLinkActive="active" title="Dashboard" (click)="closeNav()">
-              <span class="nav-mark" aria-hidden="true">D</span>
-              <span class="nav-text">Dashboard</span>
+        <div class="nav-group-links" [hidden]="!linksVisible('daily')">
+          @if (session.canCompleteSales()) {
+            <a routerLink="/pos" routerLinkActive="active" title="POS" (click)="closeNav()">
+              <svg class="nav-icon" aria-hidden="true"><use href="#i-pos" /></svg>
+              <span class="nav-text">POS</span>
             </a>
           }
-          @if (session.canManageUsers()) {
-            <a routerLink="/users" routerLinkActive="active" title="Users" (click)="closeNav()">
-              <span class="nav-mark" aria-hidden="true">U</span>
-              <span class="nav-text">Users</span>
-            </a>
-          }
-          @if (session.canViewAudit()) {
-            <a routerLink="/audit" routerLinkActive="active" title="Audit" (click)="closeNav()">
-              <span class="nav-mark" aria-hidden="true">A</span>
-              <span class="nav-text">Audit</span>
+          <a routerLink="/sales" routerLinkActive="active" title="Sales" (click)="closeNav()">
+            <svg class="nav-icon" aria-hidden="true"><use href="#i-sales" /></svg>
+            <span class="nav-text">Sales</span>
+          </a>
+          <a routerLink="/purchases" routerLinkActive="active" title="Purchases" (click)="closeNav()">
+            <svg class="nav-icon" aria-hidden="true"><use href="#i-purchases" /></svg>
+            <span class="nav-text">Purchases</span>
+          </a>
+          <a routerLink="/expenses" routerLinkActive="active" title="Expenses" (click)="closeNav()">
+            <svg class="nav-icon" aria-hidden="true"><use href="#i-expenses" /></svg>
+            <span class="nav-text">Expenses</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="nav-group">
+        <button
+          type="button"
+          class="nav-label"
+          (click)="toggleGroup('catalog')"
+          [attr.aria-expanded]="groupOpen('catalog')"
+        >
+          <span class="nav-label-text">Products and inventory</span>
+          <svg class="nav-group-mark" aria-hidden="true"><use href="#i-chevron" /></svg>
+        </button>
+        <div class="nav-group-links" [hidden]="!linksVisible('catalog')">
+          <a routerLink="/catalog/products" routerLinkActive="active" title="Products" (click)="closeNav()">
+            <svg class="nav-icon" aria-hidden="true"><use href="#i-products" /></svg>
+            <span class="nav-text">Products</span>
+          </a>
+          <a routerLink="/catalog/names" routerLinkActive="active" title="Catalog names" (click)="closeNav()">
+            <svg class="nav-icon" aria-hidden="true"><use href="#i-names" /></svg>
+            <span class="nav-text">Catalog names</span>
+          </a>
+          <a routerLink="/inventory" routerLinkActive="active" title="Inventory" (click)="closeNav()">
+            <svg class="nav-icon" aria-hidden="true"><use href="#i-inventory" /></svg>
+            <span class="nav-text">Inventory</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="nav-group">
+        <button
+          type="button"
+          class="nav-label"
+          (click)="toggleGroup('people')"
+          [attr.aria-expanded]="groupOpen('people')"
+        >
+          <span class="nav-label-text">People</span>
+          <svg class="nav-group-mark" aria-hidden="true"><use href="#i-chevron" /></svg>
+        </button>
+        <div class="nav-group-links" [hidden]="!linksVisible('people')">
+          <a routerLink="/suppliers" routerLinkActive="active" title="Suppliers" (click)="closeNav()">
+            <svg class="nav-icon" aria-hidden="true"><use href="#i-suppliers" /></svg>
+            <span class="nav-text">Suppliers</span>
+          </a>
+          @if (session.canWriteCustomers()) {
+            <a routerLink="/customers" routerLinkActive="active" title="Customers" (click)="closeNav()">
+              <svg class="nav-icon" aria-hidden="true"><use href="#i-customers" /></svg>
+              <span class="nav-text">Customers</span>
             </a>
           }
         </div>
       </section>
-    }
+
+      @if (session.canViewReports() || session.canManageUsers() || session.canViewAudit()) {
+        <section class="nav-group">
+          <button
+            type="button"
+            class="nav-label"
+            (click)="toggleGroup('management')"
+            [attr.aria-expanded]="groupOpen('management')"
+          >
+            <span class="nav-label-text">Management</span>
+            <svg class="nav-group-mark" aria-hidden="true"><use href="#i-chevron" /></svg>
+          </button>
+          <div class="nav-group-links" [hidden]="!linksVisible('management')">
+            @if (session.canViewReports()) {
+              <a routerLink="/dashboard" routerLinkActive="active" title="Dashboard" (click)="closeNav()">
+                <svg class="nav-icon" aria-hidden="true"><use href="#i-dashboard" /></svg>
+                <span class="nav-text">Dashboard</span>
+              </a>
+            }
+            @if (session.canManageUsers()) {
+              <a routerLink="/users" routerLinkActive="active" title="Users" (click)="closeNav()">
+                <svg class="nav-icon" aria-hidden="true"><use href="#i-users" /></svg>
+                <span class="nav-text">Users</span>
+              </a>
+            }
+            @if (session.canViewAudit()) {
+              <a routerLink="/audit" routerLinkActive="active" title="Audit" (click)="closeNav()">
+                <svg class="nav-icon" aria-hidden="true"><use href="#i-audit" /></svg>
+                <span class="nav-text">Audit</span>
+              </a>
+            }
+          </div>
+        </section>
+      }
+    </nav>
   </aside>
   <div class="workspace">
     <header class="topbar">
@@ -143,17 +173,53 @@
           (click)="toggleNav()"
           [attr.aria-expanded]="navOpen()"
         >
+          <svg class="nav-icon" aria-hidden="true"><use href="#i-menu" /></svg>
           {{ navOpen() ? 'Close menu' : 'Menu' }}
         </button>
         <h1>{{ title() }}</h1>
       </div>
       <div class="user">
-        <span>{{ session.userName() }}</span>
-        @if (session.roles().length > 0) {
-          <span class="roles">{{ session.roles().join(', ') }}</span>
-        }
-        <a routerLink="/account" (click)="closeNav()">Password</a>
-        <button type="button" class="secondary" (click)="signOut()">Sign out</button>
+        <div class="comfort" role="group" aria-label="Screen comfort">
+          <button
+            type="button"
+            class="icon-button"
+            (click)="display.toggleTheme()"
+            [attr.aria-pressed]="display.theme() === 'evening'"
+            [title]="display.theme() === 'evening' ? 'Switch to day light' : 'Switch to evening light'"
+            [attr.aria-label]="display.theme() === 'evening' ? 'Day light' : 'Evening light'"
+          >
+            <svg class="nav-icon" aria-hidden="true">
+              <use [attr.href]="display.theme() === 'evening' ? '#i-sun' : '#i-moon'" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="icon-button"
+            (click)="display.toggleText()"
+            [attr.aria-pressed]="display.text() === 'large'"
+            [title]="display.text() === 'large' ? 'Normal text size' : 'Larger text'"
+            aria-label="Larger text"
+          >
+            <svg class="nav-icon" aria-hidden="true"><use href="#i-text" /></svg>
+          </button>
+        </div>
+        <span class="user-chip">
+          <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+          <span class="user-meta">
+            <span class="user-name">{{ session.userName() }}</span>
+            @if (session.roles().length > 0) {
+              <span class="roles">{{ session.roles().join(', ') }}</span>
+            }
+          </span>
+        </span>
+        <a class="topbar-link" routerLink="/account" (click)="closeNav()">
+          <svg class="nav-icon" aria-hidden="true"><use href="#i-key" /></svg>
+          Password
+        </a>
+        <button type="button" class="secondary" (click)="signOut()">
+          <svg class="nav-icon" aria-hidden="true"><use href="#i-out" /></svg>
+          Sign out
+        </button>
       </div>
     </header>
     <main class="page">

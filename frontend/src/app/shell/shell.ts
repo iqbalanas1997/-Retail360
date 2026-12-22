@@ -1,8 +1,9 @@
-import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 
+import { DisplayPreferences } from '../core/display-preferences.service';
 import { SessionService } from '../core/session.service';
 
 export const NAV_COLLAPSED_KEY = 'retail360.shell.navCollapsed';
@@ -25,6 +26,8 @@ const DEFAULT_NAV_GROUPS: Record<NavGroupId, boolean> = {
 export class Shell {
   private readonly router = inject(Router);
   protected readonly session = inject(SessionService);
+  protected readonly display = inject(DisplayPreferences);
+  protected readonly initials = computed(() => initialsOf(this.session.userName()));
   protected readonly navOpen = signal(false);
   protected readonly navCollapsed = signal(readNavCollapsed());
   protected readonly navGroups = signal(readNavGroups());
@@ -109,6 +112,18 @@ export class Shell {
       return next;
     });
   }
+}
+
+function initialsOf(name: string): string {
+  const parts = name.trim().split(/[\s._-]+/).filter((part) => part.length > 0);
+  if (parts.length === 0) {
+    return '?';
+  }
+
+  return parts
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join('');
 }
 
 function routeTitle(router: Router): string {

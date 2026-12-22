@@ -10,6 +10,16 @@ Use this file for meaningful project-level changes that affect future AI context
 - Documentation updated
 
 ## Entries
+### 2026-12-22 — Calm all-day visual system
+- `frontend/src/styles.scss` is now token-based: ink, paper, and green stay the brand colors, and every surface, line, shadow, and status color comes from a variable. Panels use a soft off-white instead of pure white to reduce glare. Buttons, inputs, and selects share one control height and one visible focus ring.
+- Two screen-comfort switches sit in the top bar for every signed-in user: Evening light (a warm dark theme for late shifts) and Larger text (112.5% root size). Each choice is stored on that computer only (`retail360.display.theme`, `retail360.display.text`) by `core/display-preferences.service.ts`. `index.html` applies the stored values before Angular starts. Receipts and labels always print dark on white.
+- The sidebar is light, with a line icon beside every link, an active marker, and icon-only rail mode when collapsed. The top bar shows the page title, the comfort switches, the user, Password, and Sign out.
+- The counter keeps its workflow and controls. The barcode field has its own full-width row with a scan mark, quantity and shelf are larger, the empty cart shows a scan prompt, cart stock status uses chips, Remove is quiet until hovered, and the To Pay panel uses the same green in day light and a deep green in evening light.
+- Sign-in is a two-panel card with the three counter steps beside the form.
+- No route, API call, permission, business rule, or test expectation changed. No npm package was added.
+- Impacted modules: Angular shell, POS, sign-in, and the shared styles used by every screen.
+- Documentation updated: `CHANGELOG.md`, `TASKS.md`, `POS_UX.md`, `.cursor/skills/retail360-ui-ux/SKILL.md`.
+
 ### 2026-11-09 — Customer credit ledger
 - A credit sale posts one append-only charge and the same outbound stock movements as a cash sale. A later payment is allocated to the oldest open charges. The outstanding balance is charges minus payments. `015_customer_credit.sql` adds the ledger and does not change existing sale or customer rows.
 - One sale can have one charge. Allocations must equal the payment and cannot exceed a charge. The same operation id with a different customer or amount is a conflict. A credit sale, a payment, and a customer delete lock the customer row. Historical ledger rows cannot be edited or deleted. A future correction is a new compensating entry.

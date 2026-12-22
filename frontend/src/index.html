@@ -5,7 +5,16 @@
   <title>Retail360</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <script>
+    // Apply the stored display comfort choice before the app starts, so the screen does not flash.
+    try {
+      var root = document.documentElement;
+      root.dataset.theme = localStorage.getItem('retail360.display.theme') === 'evening' ? 'evening' : 'day';
+      root.dataset.text = localStorage.getItem('retail360.display.text') === 'large' ? 'large' : 'normal';
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <app-root></app-root>
